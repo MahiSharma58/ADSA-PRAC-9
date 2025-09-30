@@ -1,0 +1,88 @@
+#include <stdio.h>
+#include <limits.h>
+
+#define MAX 50
+#define INF INT_MAX
+
+// Function to find the vertex with the minimum distance
+int findMinDist(int dist[], int visited[], int numVertices) {
+    int min = INF, minIndex = -1;
+
+    for (int v = 0; v < numVertices; v++) {
+        if (!visited[v] && dist[v] <= min) {
+            min = dist[v];
+            minIndex = v;
+        }
+    }
+    return minIndex;
+}
+
+// Function to print the path from source to a vertex
+void printPath(int parent[], int v) {
+    if (parent[v] == -1) {
+        printf("%d", v);
+        return;
+    }
+    printPath(parent, parent[v]);
+    printf(" -> %d", v);
+}
+
+// Function that implements Dijkstra's Algorithm
+void dijkstra(int graph[MAX][MAX], int src, int numVertices) {
+    int dist[MAX], visited[MAX], parent[MAX];
+
+    // Initialize arrays
+    for (int i = 0; i < numVertices; i++) {
+        dist[i] = INF;
+        visited[i] = 0;
+        parent[i] = -1;
+    }
+
+    dist[src] = 0; // Distance from source to itself is 0
+
+    for (int count = 0; count < numVertices - 1; count++) {
+        int u = findMinDist(dist, visited, numVertices);
+        visited[u] = 1;
+
+        for (int v = 0; v < numVertices; v++) {
+            if (!visited[v] && graph[u][v] != 0 && dist[u] != INF &&
+                dist[u] + graph[u][v] < dist[v]) {
+                dist[v] = dist[u] + graph[u][v];
+                parent[v] = u;
+            }
+        }
+    }
+
+    // Print results
+    printf("\nVertex   Distance   Path\n");
+    for (int i = 0; i < numVertices; i++) {
+        printf("%d \t %d \t ", i, (dist[i] == INF ? -1 : dist[i]));
+        if (dist[i] == INF)
+            printf("No Path");
+        else
+            printPath(parent, i);
+        printf("\n");
+    }
+}
+
+int main() {
+    int numVertices, src;
+    int graph[MAX][MAX];
+
+    printf("Enter number of vertices: ");
+    scanf("%d", &numVertices);
+
+    printf("Enter adjacency matrix (%dx%d):\n", numVertices, numVertices);
+    for (int i = 0; i < numVertices; i++) {
+        for (int j = 0; j < numVertices; j++) {
+            scanf("%d", &graph[i][j]);
+        }
+    }
+
+    printf("Enter source vertex: ");
+    scanf("%d", &src);
+
+    dijkstra(graph, src, numVertices);
+
+    return 0;
+}
